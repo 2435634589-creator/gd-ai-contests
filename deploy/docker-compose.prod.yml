@@ -1,0 +1,26 @@
+# 生产环境 Compose：全国 AI 赛事雷达
+# 用法：docker compose -f deploy/docker-compose.prod.yml up -d --build
+# 相比本地 docker-compose.yml：
+#   - 只为容器暴露 3000（对外由宿主机 Caddy/Nginx 反代 80/443）
+#   - restart: always
+#   - 可注入 HTTPS_PROXY（Devpost 需要代理时配置；国内服务器若直连 202 则必须）
+services:
+  web:
+    build: ..
+    image: gd-ai-contests:prod
+    container_name: gd-ai-contests
+    ports:
+      - "127.0.0.1:3000:3000"   # 只监听本机，交给 Caddy/Nginx
+    environment:
+      NODE_ENV: production
+      # 若本机/服务器访问 Devpost 被 202 反爬拦截，设置代理地址（Clash/v2ray http 代理）
+      # HTTPS_PROXY: "http://127.0.0.1:7890"
+      # HTTP_PROXY: "http://127.0.0.1:7890"
+      # 每日采集端点的密钥（调用 /api/crawl 时使用）
+      # CRAWL_SECRET: "改成随机长字符串"
+    volumes:
+      - gd_data:/app/data       # 命名卷：SQLite 持久化
+    restart: always
+
+volumes:
+  gd_data:

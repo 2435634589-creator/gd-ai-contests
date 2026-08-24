@@ -1,0 +1,16 @@
+# 依赖与构建产物
+node_modules
+.next
+.git
+.workbuddy
+
+# 排除 SQLite 的 WAL/SHM 临时文件（仅保留 app.db 作为种子快照进镜像）
+data/*.db-wal
+data/*.db-shm
+*.tsbuildinfo
+next-env.d.ts
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+.DS_Store

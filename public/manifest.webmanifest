@@ -1,0 +1,17 @@
+{
+  "name": "全国 AI 赛事雷达",
+  "short_name": "AI赛事雷达",
+  "description": "聚合全国 AI 与 Vibe Coding 比赛信息",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#0f6e56",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

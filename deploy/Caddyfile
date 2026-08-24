@@ -1,0 +1,14 @@
+# Caddy 反向代理示例：自动 HTTPS（Let's Encrypt）
+# 把 example.com 换成你的正式域名（需先解析 A 记录到本服务器 IP）
+example.com {
+	# 本站是 Next.js，SSR 动态页，保持 WebSocket/长连接默认即可
+	reverse_proxy 127.0.0.1:3000
+	encode gzip
+
+	# 安全响应头（可选）
+	header {
+		Strict-Transport-Security "max-age=63072000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+	}
+}

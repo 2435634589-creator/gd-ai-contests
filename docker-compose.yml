@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    image: gd-ai-contests:local
+    container_name: gd-ai-contests
+    ports:
+      - "3000:3000"      # 容器内 3000 → 宿主 3000；想换端口改左边即可
+    environment:
+      NODE_ENV: production
+    volumes:
+      - gd_data:/app/data   # 命名卷：Linux 原生文件系统，SQLite WAL 正常、数据持久化
+    restart: unless-stopped
+
+volumes:
+  gd_data:

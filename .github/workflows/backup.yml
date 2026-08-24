@@ -1,0 +1,33 @@
+name: weekly-backup
+
+on:
+  schedule:
+    # 每周一 UTC 04:00 = 北京 12:00
+    - cron: "0 4 * * 1"
+  workflow_dispatch: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Export Turso snapshot
+        run: npm run backup
+        env:
+          TURSO_URL: ${{ secrets.TURSO_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: competitions-backup-${{ github.run_id }}
+          path: backup/*.json
+          retention-days: 30

@@ -1,0 +1,35 @@
+name: daily-crawl
+
+on:
+  schedule:
+    # 每天 UTC 07:00 = 北京 15:00
+    - cron: "0 7 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run daily crawl against Turso
+        run: npm run crawl
+        env:
+          TURSO_URL: ${{ secrets.TURSO_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          # GitHub Actions 机器在海外，Devpost 大概率可直连；若仍被 202 拦截则配置此 secret
+          HTTPS_PROXY: ${{ secrets.HTTPS_PROXY || '' }}
+          HTTP_PROXY: ${{ secrets.HTTPS_PROXY || '' }}
+
+      - name: Validate database invariants
+        run: npm run validate
+        env:
+          TURSO_URL: ${{ secrets.TURSO_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
