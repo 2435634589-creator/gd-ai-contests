@@ -69,8 +69,8 @@ const ONLINE_RE = /线上|远程|remote|online|混合/i;
 const OVERSEAS_RE =
   /london|new york|toronto|california|oakland|brooklyn|bangalore|bengaluru|berlin|tokyo|singapore|amsterdam|paris|sydney|melbourne|san francisco|seattle|chicago|boston|stockholm|oslo|helsinki|zurich|dubai|manila|jakarta|kuala lumpur|hanoi|ho chi minh|delhi|mumbai|nairobi|london/i;
 
-// —— 搜索接口参数（AGENTS.md §9-1）——
-// 首页只列活跃比赛；搜索接口可 SSR 返回（含已结束），逐关键词扩充收录。
+// —— 采集入口参数（AGENTS.md §9-1）——
+// 区域页 China/All 覆盖全国赛事；首页只列活跃比赛；搜索接口可 SSR 返回（含已结束），逐关键词扩充收录。
 const SEARCH_KEYWORDS = [
   "vibe",
   "黑客松",
@@ -82,8 +82,10 @@ const SEARCH_KEYWORDS = [
   "ai编程",
 ];
 
-const MAX_DETAILS = 80; // 单次 crawl 详情抓取上限（首页 + 全部搜索关键词）
-const MAX_SEARCH_LINKS = 30; // 每个搜索关键词最多取多少条详情链接
+const MAX_DETAILS = 150; // 单次 crawl 详情抓取上限（区域页 + 首页 + 全部搜索关键词）
+const MAX_SEARCH_LINKS = 50; // 每个搜索关键词最多取多少条详情链接
+// 中国区域聚合页：直接收录 China/All 下列出的赛事，避免只依赖首页/搜索漏掉比赛
+const REGION_URL = `${BASE}/zh/regions/China/All`;
 const RATE_MS = 250; // 详情页抓取间隔
 const SEARCH_RATE_MS = 400; // 搜索页抓取间隔（给搜索接口降频）
 
@@ -238,6 +240,19 @@ async function collectLinks(): Promise<string[]> {
     }
   } catch (e) {
     console.warn("[competeHub] homepage fetch failed:", (e as Error).message);
+  }
+
+  // 中国区域聚合页（China/All），直接收录该页全部赛事，减少漏抓
+  try {
+    const region = await fetchText(REGION_URL);
+    for (const m of region.matchAll(/href="(\/zh\/competitions\/[^"]+)"/g)) {
+      links.add(m[1]);
+    }
+    console.log(
+      `[competeHub] China/All region → unique links total ${links.size}`
+    );
+  } catch (e) {
+    console.warn("[competeHub] region page fetch failed:", (e as Error).message);
   }
 
   // 搜索接口（含已结束赛事，逐关键词扩充）
